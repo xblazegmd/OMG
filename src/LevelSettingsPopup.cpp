@@ -96,35 +96,37 @@ bool LevelSettingsPopup::init() {
     );
 
     auto reactionLabel = Label::create("Reaction:", "bigFont.fnt");
-    reactionLabel->setScale(.6f);
+    reactionLabel->setScale(.55f);
     reactionContaner->addChild(reactionLabel);
 
     // Selector
     auto selector = CCLayer::create();
     selector->setID("selector"_spr);
-    selector->setContentSize({ 130.f, 30.f });
+    selector->setContentSize({ 140.f, 30.f });
     selector->setAnchorPoint({ .5f, .5f });
 
-    auto createArrowBtn = [](Button::ButtonCallback cb) {
+    auto createArrowBtn = [this](Button::ButtonCallback cb, int by) {
         auto btn = Button::createWithSpriteFrameName(
             "navArrowBtn_001.png",
-            [](Button*) {}
+            [this, by](Button*) {
+                this->onArrow(by);
+            }
         );
         btn->setScale(.5f);
         return btn;
     };
 
     // Buttons
-    auto leftBtn = createArrowBtn([](Button*) {});
+    auto leftBtn = createArrowBtn([](Button*) {}, -1);
     static_cast<CCSprite*>(leftBtn->getDisplayNode())->setFlipX(true);
     selector->addChildAtPosition(leftBtn, Anchor::Left, { 5.f, 0.f });
 
-    auto rightBtn = createArrowBtn([](Button*) {});
+    auto rightBtn = createArrowBtn([](Button*) {}, 1);
     selector->addChildAtPosition(rightBtn, Anchor::Right, { -5.f, 0.f });
 
     // Selection Label
-    m_selectorLabel = Label::create("Random", "bigFont.fnt");
-    m_selectorLabel->setScale(.6f);
+    m_selectorLabel = Label::create(m_reactionNames.at(0), "bigFont.fnt");
+    m_selectorLabel->setLimitLabelWidth(100.f, .6f);
     selector->addChildAtPosition(m_selectorLabel, Anchor::Center);
 
     reactionContaner->addChild(selector);
