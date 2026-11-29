@@ -10,7 +10,7 @@
 
 using namespace geode::prelude;
 
-CCNode* createTogglerWithNode(CCNode* node, bool enabled, Toggler::ToggleCallback callback) {
+CCNode* createTogglerWithNode(CCNode* node, bool toggled, Toggler::ToggleCallback callback) {
     auto ret = CCNode::create();
     ret->setContentWidth(300);
     ret->setAnchorPoint({ .5f, .5f });
@@ -21,6 +21,7 @@ CCNode* createTogglerWithNode(CCNode* node, bool enabled, Toggler::ToggleCallbac
     );
 
     auto toggler = Toggler::createWithStandardSprites(std::move(callback));
+    toggler->setToggled(toggled);
     toggler->setScale(.7f);
     ret->addChild(toggler);
 
