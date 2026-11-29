@@ -17,6 +17,9 @@
 		"source": "https://github.com/xblazegmd/OMG"
 	},
 	"resources": {
+        "sprites": [
+            "resources/icons/*.png"
+        ],
 		"files": [
 			"resources/*.ogg"
 		]

@@ -1,9 +1,15 @@
 #include <Geode/Geode.hpp>
+#include <Geode/ui/Button.hpp>
+#include <Geode/ui/BasedButtonSprite.hpp>
+#include <LevelSettingsPopup.hpp>
+
 #include <Geode/utils/file.hpp>
 #include <Geode/utils/random.hpp>
 #include <Geode/utils/string.hpp>
 #include <Geode/utils/StringMap.hpp>
+
 #include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
 
 #include <asp/fs.hpp>
 #include <string>
@@ -150,4 +156,22 @@ class $modify(PLHook, PlayLayer) {
         }
 		return Ok(reaction);
 	}
+};
+
+class $modify(PSLHook, PauseLayer) {
+    void customSetup() {
+        PauseLayer::customSetup();
+
+        auto leftMenu = m_mainLayer->getChildByID("right-button-menu");
+        if (!leftMenu) return;
+
+        auto spr = CircleButtonSprite::createWithSprite("icon1.png"_spr, .9f);
+        spr->setScale(.56f);
+
+        auto btn = Button::createWithNode(spr, [](Button*) {
+            LevelSettingsPopup::create()->show();
+        });
+        leftMenu->addChild(btn);
+        leftMenu->updateLayout();
+    }
 };
