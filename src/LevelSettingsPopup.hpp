@@ -15,6 +15,7 @@ protected:
 
     // Later I'll figure out a better way to store these
     std::vector<std::string> m_reactionNames = {
+        "Default",
         "Random",
         "Random (With Custom)",
 		"Kenos (Npesta)",
