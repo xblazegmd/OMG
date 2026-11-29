@@ -144,7 +144,7 @@ bool LevelSettingsPopup::init() {
     selector->addChildAtPosition(rightBtn, Anchor::Right, { -5.f, 0.f });
 
     // Selection Label
-    m_selectorLabel = Label::create(m_reactionNames.at(0), "bigFont.fnt");
+    m_selectorLabel = Label::create(m_selectorOptions.at(0), "bigFont.fnt");
     m_selectorLabel->setLimitLabelWidth(100.f, .6f);
     selector->addChildAtPosition(m_selectorLabel, Anchor::Center);
 
@@ -192,38 +192,38 @@ bool LevelSettingsPopup::init() {
     container->addChild(levelReactionToggler);
 
     // Start % slider
-    auto startPercentContainer = CCNode::create();
-    startPercentContainer->setID("start-percent-container"_spr);
-    startPercentContainer->setContentHeight(50);
-    startPercentContainer->setAnchorPoint({ .5f, .5f });
-    startPercentContainer->setLayout(
+    auto startContainer = CCNode::create();
+    startContainer->setID("start-percent-container"_spr);
+    startContainer->setContentHeight(50);
+    startContainer->setAnchorPoint({ .5f, .5f });
+    startContainer->setLayout(
         ColumnLayout::create()
             ->setAxisReverse(true)
             ->setAutoScale(false)
     );
 
     // Label
-    auto startPercentLabel = Label::create("Start %", "bigFont.fnt");
-    startPercentLabel->setScale(.6f);
-    startPercentContainer->addChild(startPercentLabel);
+    auto startLabel = Label::create("Start %", "bigFont.fnt");
+    startLabel->setScale(.6f);
+    startContainer->addChild(startLabel);
 
     // Slider
-    auto startPercentSlider = SliderNode::create([this](SliderNode*, float val) {});
-    startPercentSlider->setMin(50.f);
-    startPercentSlider->setContentWidth(160.f);
-    startPercentSlider->setSnapStep(.05);
-    startPercentContainer->addChild(startPercentSlider);
+    auto startSlider = SliderNode::create([this](SliderNode*, float val) {});
+    startSlider->setMin(50.f);
+    startSlider->setContentWidth(160.f);
+    startSlider->setSnapStep(.05);
+    startContainer->addChild(startSlider);
 
     // Slider Label (label with the slider %)
-    auto startPercentSliderLabel = Label::create("bigFont.fnt");
-    startPercentSliderLabel->setScale(.4f);
-    startPercentSliderLabel->setOpacity(229);
+    auto startSliderLabel = Label::create("bigFont.fnt");
+    startSliderLabel->setScale(.4f);
+    startSliderLabel->setOpacity(229);
 
-    startPercentSlider->linkLabel(startPercentSliderLabel, 2);
-    startPercentContainer->addChild(startPercentSliderLabel);
+    startSlider->linkLabel(startSliderLabel, 2);
+    startContainer->addChild(startSliderLabel);
 
-    startPercentContainer->updateLayout();
-    container->addChild(startPercentContainer);
+    startContainer->updateLayout();
+    container->addChild(startContainer);
 
     container->updateLayout();
     m_mainLayer->addChildAtPosition(container, Anchor::Center, { 0.f, -10.f });
@@ -232,7 +232,7 @@ bool LevelSettingsPopup::init() {
 }
 
 void LevelSettingsPopup::onArrow(int by) {
-    auto size = m_reactionNames.size();
+    auto size = m_selectorOptions.size();
     if (by > 0) {
         m_selectorCurrent = m_selectorCurrent >= size - 1 ?
             0 : m_selectorCurrent + 1;
@@ -240,5 +240,5 @@ void LevelSettingsPopup::onArrow(int by) {
         m_selectorCurrent = m_selectorCurrent <= 0 ?
             size - 1 : m_selectorCurrent - 1;
     }
-    m_selectorLabel->setText(m_reactionNames.at(m_selectorCurrent));
+    m_selectorLabel->setText(m_selectorOptions.at(m_selectorCurrent));
 }
