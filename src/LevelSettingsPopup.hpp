@@ -54,7 +54,8 @@ protected:
         "Apocalyptic Trilogy (Polterghast)",
         "Cycles X (Vortrox)",
         "Erebus (Vortrox)",
-        "Omicron (Kingsammelot)"
+        "Omicron (Kingsammelot)",
+        "Custom"
     };
 
     bool init();
