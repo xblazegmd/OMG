@@ -44,7 +44,7 @@ LevelSettingsPopup* LevelSettingsPopup::create() {
 
 bool LevelSettingsPopup::init() {
     if (!Popup::init(300.f, 255.f)) return false;
-    this->setTitle("OMG! Reactions", "bigFont.fnt", .5f);
+    this->setTitle("OMG! Settings", "bigFont.fnt", .5f);
 
     // Offset close button
     m_closeBtn->setScale(1.1f);
@@ -70,7 +70,7 @@ bool LevelSettingsPopup::init() {
         "GJ_infoIcon_001.png",
         [](Button*) {
             geode::createQuickPopup(
-                "OMG! Reactions",
+                "OMG! Settings",
                 "<cg>Enabled</c>: Enable reactions for this level\n"
                 "<cy>Reaction</c>: Select a specific reaction for this level, or the default reaction\n"
                 "<co>Use Level Reactions</c>: Uses only the reactions for this level\n"
