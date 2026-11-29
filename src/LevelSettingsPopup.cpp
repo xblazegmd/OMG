@@ -193,7 +193,7 @@ bool LevelSettingsPopup::init() {
     startPercentSliderLabel->setScale(.4f);
     startPercentSliderLabel->setOpacity(229);
 
-    startPercentSlider->linkLabel(startPercentSliderLabel, 4);
+    startPercentSlider->linkLabel(startPercentSliderLabel, 2);
     startPercentContainer->addChild(startPercentSliderLabel);
 
     startPercentContainer->updateLayout();
