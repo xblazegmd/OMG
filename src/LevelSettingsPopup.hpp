@@ -55,7 +55,6 @@ protected:
         "Erebus (Vortrox)",
         "Omicron (Kingsammelot)"
     };
-    geode::Label* m_startPercentSliderLabel;
 
     bool init();
 

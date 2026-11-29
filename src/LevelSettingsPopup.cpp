@@ -182,21 +182,19 @@ bool LevelSettingsPopup::init() {
     startPercentContainer->addChild(startPercentLabel);
 
     // Slider
-    auto startPercentSlider = SliderNode::create([this](SliderNode*, float val) {
-        m_startPercentSliderLabel->setText(fmt::format("{:.3}%", val));
-    });
+    auto startPercentSlider = SliderNode::create([this](SliderNode*, float val) {});
     startPercentSlider->setMin(50.f);
     startPercentSlider->setContentWidth(160.f);
+    startPercentSlider->setSnapStep(.05);
     startPercentContainer->addChild(startPercentSlider);
 
     // Slider Label (label with the slider %)
-    m_startPercentSliderLabel = Label::create(
-        fmt::format("{:.3}%", startPercentSlider->getValue()),
-        "bigFont.fnt"
-    );
-    m_startPercentSliderLabel->setScale(.4f);
-    m_startPercentSliderLabel->setOpacity(229);
-    startPercentContainer->addChild(m_startPercentSliderLabel);
+    auto startPercentSliderLabel = Label::create("bigFont.fnt");
+    startPercentSliderLabel->setScale(.4f);
+    startPercentSliderLabel->setOpacity(229);
+
+    startPercentSlider->linkLabel(startPercentSliderLabel, 4);
+    startPercentContainer->addChild(startPercentSliderLabel);
 
     startPercentContainer->updateLayout();
     container->addChild(startPercentContainer);
