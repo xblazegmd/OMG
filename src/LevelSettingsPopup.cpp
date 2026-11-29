@@ -180,11 +180,11 @@ bool LevelSettingsPopup::init() {
         labelContainer, false,
         [](Toggler*, bool enabled) {
             if (enabled) {
-                FLAlertLayer::create(
+                geode::createQuickPopup(
                     "Not Implemented",
                     "<cy>Use Level Reaction</c> is not yet implemented. Please be patient!",
                     "OK"
-                )->show();
+                );
             }
         }
     );
