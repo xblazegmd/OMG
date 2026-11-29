@@ -206,3 +206,15 @@ bool LevelSettingsPopup::init() {
 
     return true;
 }
+
+void LevelSettingsPopup::onArrow(int by) {
+    auto size = m_reactionNames.size();
+    if (by > 0) {
+        m_selectorCurrent = m_selectorCurrent >= size - 1 ?
+            0 : m_selectorCurrent + 1;
+    } else {
+        m_selectorCurrent = m_selectorCurrent <= 0 ?
+            size - 1 : m_selectorCurrent - 1;
+    }
+    m_selectorLabel->setText(m_reactionNames.at(m_selectorCurrent));
+}
