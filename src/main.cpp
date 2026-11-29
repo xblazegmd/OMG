@@ -1,29 +1,36 @@
 #include <Geode/Geode.hpp>
 #include <Geode/ui/Button.hpp>
 #include <Geode/ui/BasedButtonSprite.hpp>
-#include <LevelSettingsPopup.hpp>
 
 #include <Geode/utils/file.hpp>
 #include <Geode/utils/random.hpp>
 #include <Geode/utils/string.hpp>
 #include <Geode/utils/StringMap.hpp>
 
+#include <LevelSettings.hpp>
+#include <LevelSettingsPopup.hpp>
+
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
 
 #include <asp/fs.hpp>
+#include <memory>
 #include <string>
 
 using namespace geode::prelude;
 
 class $modify(PLHook, PlayLayer) {
     struct Fields {
+        std::shared_ptr<LevelSettings> m_settings;
         utils::StringMap<std::string> m_files;
         std::vector<const std::string*> m_filesVector; // For easier/faster lookups by index
     };
 
     bool init (GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
+        m_fields->m_settings = std::make_shared<LevelSettings>(
+            LevelSettings::loadFromID(m_level->m_levelID)
+        );
 
         m_fields->m_files = {
 			{"Kenos (Npesta)", 								"npesta-kenos.ogg"},
@@ -85,6 +92,7 @@ class $modify(PLHook, PlayLayer) {
 	void playSound() {
 		auto mod = Mod::get();
 		if (!mod->getSettingValue<bool>("quick-enable")) return;
+        if (!m_fields->m_settings->enabled) return;
 		if (mod->getSettingValue<bool>("no-practice") && m_isPracticeMode) return;
 		if (mod->getSettingValue<bool>("no-startpos") && m_isTestMode) return;
 		if (mod->getSettingValue<bool>("no-normal") && !m_isPracticeMode && !m_isTestMode) return;
@@ -112,7 +120,11 @@ class $modify(PLHook, PlayLayer) {
 	Result<asp::fs::Path> getReactionPath() {
 		auto resources = Mod::get()->getResourcesDir();
 
-		std::string reaction = Mod::get()->getSettingValue<std::string>("reaction");
+		std::string reaction = m_fields->m_settings->reaction;
+        if (reaction == "Default") {
+		    reaction = Mod::get()->getSettingValue<std::string>("reaction");
+        }
+
 		if (reaction == "Random") {
 			// BUT IS IT POSSIBLE WITH ACCURATE HITBOXES???????
 			if (random::chance(0.001))
@@ -169,7 +181,20 @@ class $modify(PSLHook, PauseLayer) {
         spr->setScale(.56f);
 
         auto btn = Button::createWithNode(spr, [](Button*) {
-            LevelSettingsPopup::create()->show();
+            auto pl = PlayLayer::get();
+            if (!pl) {
+                Notification::create(
+                    "Failed to open settings (could not access PlayLayer)\n"
+                    "Report this bug to the OMG! developer",
+                    NotificationIcon::Error
+                )->show();
+                return;
+            }
+
+            LevelSettingsPopup::create(
+                pl->m_level->m_levelID,
+                static_cast<PLHook*>(pl)->m_fields->m_settings
+            )->show();
         });
         leftMenu->addChild(btn);
         leftMenu->updateLayout();

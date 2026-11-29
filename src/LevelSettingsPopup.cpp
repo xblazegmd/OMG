@@ -1,4 +1,5 @@
-#include "LevelSettingsPopup.hpp"
+#include <LevelSettingsPopup.hpp>
+#include <LevelSettings.hpp>
 
 #include <Geode/ui/Label.hpp>
 #include <Geode/ui/Button.hpp>
@@ -11,7 +12,11 @@
 
 using namespace geode::prelude;
 
-CCNode* createTogglerWithNode(CCNode* node, bool toggled, Toggler::ToggleCallback callback) {
+CCNode* createTogglerWithNode(
+    CCNode* node,
+    bool toggled,
+    Toggler::ToggleCallback callback
+) {
     auto ret = CCNode::create();
     ret->setContentWidth(300);
     ret->setAnchorPoint({ .5f, .5f });
@@ -32,9 +37,9 @@ CCNode* createTogglerWithNode(CCNode* node, bool toggled, Toggler::ToggleCallbac
     return ret;
 }
 
-LevelSettingsPopup* LevelSettingsPopup::create() {
+LevelSettingsPopup* LevelSettingsPopup::create(int levelID, std::shared_ptr<LevelSettings> settings) {
     auto ret = new LevelSettingsPopup();
-    if (ret->init()) {
+    if (ret->init(levelID, std::move(settings))) {
         ret->autorelease();
         return ret;
     }
@@ -42,8 +47,16 @@ LevelSettingsPopup* LevelSettingsPopup::create() {
     return nullptr;
 }
 
-bool LevelSettingsPopup::init() {
+bool LevelSettingsPopup::init(int levelID, std::shared_ptr<LevelSettings> settings) {
     if (!Popup::init(300.f, 255.f)) return false;
+    m_levelID = levelID;
+    m_settings = std::move(settings);
+
+    m_enabled = m_settings->enabled;
+    m_useLevelReactions = m_settings->useLevelReactions;
+    m_startPercent = m_settings->startPercent;
+    m_reaction = m_settings->reaction;
+
     this->setTitle("OMG! Settings", "bigFont.fnt", .5f);
 
     // Offset close button
@@ -97,8 +110,10 @@ bool LevelSettingsPopup::init() {
     enabledLabel->setScale(.55f);
 
     auto enabledToggler = createTogglerWithNode(
-        enabledLabel, true,
-        [](Toggler*, bool) {}
+        enabledLabel, m_enabled,
+        [this](Toggler*, bool enabled) {
+            m_enabled = enabled;
+        }
     );
     enabledToggler->setID("enabled-toggler"_spr);
     container->addChild(enabledToggler);
@@ -144,7 +159,7 @@ bool LevelSettingsPopup::init() {
     selector->addChildAtPosition(rightBtn, Anchor::Right, { -5.f, 0.f });
 
     // Selection Label
-    m_selectorLabel = Label::create(m_selectorOptions.at(0), "bigFont.fnt");
+    m_selectorLabel = Label::create(m_reaction, "bigFont.fnt");
     m_selectorLabel->setLimitLabelWidth(100.f, .6f);
     selector->addChildAtPosition(m_selectorLabel, Anchor::Center);
 
@@ -177,8 +192,9 @@ bool LevelSettingsPopup::init() {
     labelContainer->addChildAtPosition(levelReactionInfoBtn, Anchor::Right, { 9.f, 5.f });
 
     auto levelReactionToggler = createTogglerWithNode(
-        labelContainer, false,
-        [](Toggler*, bool enabled) {
+        labelContainer, m_useLevelReactions,
+        [this](Toggler*, bool enabled) {
+            m_useLevelReactions = enabled;
             if (enabled) {
                 geode::createQuickPopup(
                     "Not Implemented",
@@ -208,10 +224,13 @@ bool LevelSettingsPopup::init() {
     startContainer->addChild(startLabel);
 
     // Slider
-    auto startSlider = SliderNode::create([this](SliderNode*, float val) {});
+    auto startSlider = SliderNode::create([this](SliderNode*, float val) {
+        m_startPercent = val;
+    });
     startSlider->setMin(50.f);
     startSlider->setContentWidth(160.f);
     startSlider->setSnapStep(.05);
+    startSlider->setValue(m_startPercent);
     startContainer->addChild(startSlider);
 
     // Slider Label (label with the slider %)
@@ -231,6 +250,21 @@ bool LevelSettingsPopup::init() {
     return true;
 }
 
+void LevelSettingsPopup::onClose(CCObject* sender) {
+    Popup::onClose(sender);
+    auto settings = LevelSettings {
+        .enabled = m_enabled,
+        .useLevelReactions = m_useLevelReactions,
+        .startPercent = m_startPercent,
+        .reaction = m_reaction
+    };
+
+    if (settings != *m_settings) {
+        *m_settings = std::move(settings);
+        saveLevelSettings(m_levelID, *m_settings);
+    }
+}
+
 void LevelSettingsPopup::onArrow(int by) {
     auto size = m_selectorOptions.size();
     if (by > 0) {
@@ -240,5 +274,6 @@ void LevelSettingsPopup::onArrow(int by) {
         m_selectorCurrent = m_selectorCurrent <= 0 ?
             size - 1 : m_selectorCurrent - 1;
     }
-    m_selectorLabel->setText(m_selectorOptions.at(m_selectorCurrent));
+    m_reaction = m_selectorOptions.at(m_selectorCurrent);
+    m_selectorLabel->setText(m_reaction);
 }

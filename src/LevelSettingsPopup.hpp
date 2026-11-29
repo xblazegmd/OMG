@@ -3,13 +3,24 @@
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/Label.hpp>
 
+#include <LevelSettings.hpp>
+
+#include <memory>
 #include <string>
 #include <vector>
 
 class LevelSettingsPopup : public geode::Popup {
 public:
-    static LevelSettingsPopup* create();
+    static LevelSettingsPopup* create(int levelID, std::shared_ptr<LevelSettings> settings);
 protected:
+    int m_levelID;
+    std::shared_ptr<LevelSettings> m_settings;
+
+    bool m_enabled;
+    bool m_useLevelReactions;
+    float m_startPercent;
+    std::string m_reaction;
+
     geode::Label* m_selectorLabel;
     int m_selectorCurrent = 0;
 
@@ -58,7 +69,8 @@ protected:
         "Custom"
     };
 
-    bool init();
+    bool init(int levelID, std::shared_ptr<LevelSettings> settings);
+    void onClose(CCObject* sender) override;
 
     void onArrow(int by);
 };
