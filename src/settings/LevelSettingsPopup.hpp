@@ -1,9 +1,9 @@
 #pragma once
 
+#include "LevelSettings.hpp"
+
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/Label.hpp>
-
-#include <LevelSettings.hpp>
 
 #include <memory>
 #include <string>

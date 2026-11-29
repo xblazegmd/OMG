@@ -7,8 +7,8 @@
 #include <Geode/utils/string.hpp>
 #include <Geode/utils/StringMap.hpp>
 
-#include <LevelSettings.hpp>
-#include <LevelSettingsPopup.hpp>
+#include <settings/LevelSettings.hpp>
+#include <settings/LevelSettingsPopup.hpp>
 
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>

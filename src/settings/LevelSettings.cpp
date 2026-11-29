@@ -1,4 +1,4 @@
-#include <LevelSettings.hpp>
+#include "LevelSettings.hpp"
 
 #include <Geode/loader/Mod.hpp>
 #include <Geode/utils/general.hpp>
