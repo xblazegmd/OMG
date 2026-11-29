@@ -124,7 +124,7 @@ bool LevelSettingsPopup::init() {
     selector->setContentSize({ 140.f, 30.f });
     selector->setAnchorPoint({ .5f, .5f });
 
-    auto createArrowBtn = [this](Button::ButtonCallback cb, int by) {
+    auto createArrowBtn = [this](int by) {
         auto btn = Button::createWithSpriteFrameName(
             "navArrowBtn_001.png",
             [this, by](Button*) {
@@ -136,11 +136,11 @@ bool LevelSettingsPopup::init() {
     };
 
     // Buttons
-    auto leftBtn = createArrowBtn([](Button*) {}, -1);
+    auto leftBtn = createArrowBtn(-1);
     static_cast<CCSprite*>(leftBtn->getDisplayNode())->setFlipX(true);
     selector->addChildAtPosition(leftBtn, Anchor::Left, { 5.f, 0.f });
 
-    auto rightBtn = createArrowBtn([](Button*) {}, 1);
+    auto rightBtn = createArrowBtn(1);
     selector->addChildAtPosition(rightBtn, Anchor::Right, { -5.f, 0.f });
 
     // Selection Label
