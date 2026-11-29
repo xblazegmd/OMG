@@ -4,6 +4,7 @@
 #include <Geode/ui/Button.hpp>
 #include <Geode/ui/Toggler.hpp>
 #include <Geode/ui/SliderNode.hpp>
+#include <Geode/ui/Popup.hpp>
 
 #include <Geode/ui/Layout.hpp>
 #include <Geode/ui/GeodeUI.hpp>
@@ -63,6 +64,23 @@ bool LevelSettingsPopup::init() {
     settingsBtn->setScale(.9f);
 
     m_buttonMenu->addChildAtPosition(settingsBtn, Anchor::BottomRight, { -10, 10 });
+
+    // Info button
+    auto infoBtn = Button::createWithSpriteFrameName(
+        "GJ_infoIcon_001.png",
+        [](Button*) {
+            geode::createQuickPopup(
+                "OMG! Reactions",
+                "<cg>Enabled</c>: Enable reactions for this level\n"
+                "<cy>Reaction</c>: Select a specific reaction for this level, or the default reaction\n"
+                "<co>Use Level Reactions</c>: Uses only the reactions for this level\n"
+                "<cl>Start %</c>: Change the percentage in which the reaction starts",
+                "OK"
+            );
+        }
+    );
+    infoBtn->setScale(.8f);
+    m_buttonMenu->addChildAtPosition(infoBtn, Anchor::TopRight, { -16, -16 });
 
     // Container
     auto container = CCLayer::create();
@@ -144,12 +162,19 @@ bool LevelSettingsPopup::init() {
     levelReactionLabel->setScale(.5f);
     labelContainer->addChildAtPosition(levelReactionLabel, Anchor::Center);
 
-    auto infoBtn = Button::createWithSpriteFrameName(
+    auto levelReactionInfoBtn = Button::createWithSpriteFrameName(
         "GJ_infoIcon_001.png",
-        [](Button*) {}
+        [](Button*) {
+            geode::createQuickPopup(
+                "Use Level Reaction",
+                "Use only the reactions for <co>this specific level</c> (e.g. use only the <cr>GRIEF</c> reactions when playing GRIEF).\n\n"
+                "<cb>Suggestion by hahalol2000</c>",
+                "OK"
+            );
+        }
     );
-    infoBtn->setScale(.5f);
-    labelContainer->addChildAtPosition(infoBtn, Anchor::Right, { 9.f, 5.f });
+    levelReactionInfoBtn->setScale(.5f);
+    labelContainer->addChildAtPosition(levelReactionInfoBtn, Anchor::Right, { 9.f, 5.f });
 
     auto levelReactionToggler = createTogglerWithNode(
         labelContainer, false,
