@@ -21,7 +21,7 @@ struct LevelSettings {
         };
     }
 
-    static LevelSettings loadFromID(int levelID);
+    static LevelSettings loadFromID(const std::string& levelID);
 
     bool operator==(const LevelSettings& other) const = default;
     bool operator!=(const LevelSettings& other) const {
@@ -61,4 +61,4 @@ inline LevelSettingsMap getLevelSettings() {
     return geode::Mod::get()->getSavedValue<LevelSettingsMap>("settings");
 }
 
-void saveLevelSettings(int levelID, const LevelSettings& newSettings);
+void saveLevelSettings(const std::string& levelID, const LevelSettings& newSettings);

@@ -37,9 +37,9 @@ CCNode* createTogglerWithNode(
     return ret;
 }
 
-LevelSettingsPopup* LevelSettingsPopup::create(int levelID, std::shared_ptr<LevelSettings> settings) {
+LevelSettingsPopup* LevelSettingsPopup::create(std::string levelID, std::shared_ptr<LevelSettings> settings) {
     auto ret = new LevelSettingsPopup();
-    if (ret->init(levelID, std::move(settings))) {
+    if (ret->init(std::move(levelID), std::move(settings))) {
         ret->autorelease();
         return ret;
     }
@@ -47,9 +47,9 @@ LevelSettingsPopup* LevelSettingsPopup::create(int levelID, std::shared_ptr<Leve
     return nullptr;
 }
 
-bool LevelSettingsPopup::init(int levelID, std::shared_ptr<LevelSettings> settings) {
+bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings> settings) {
     if (!Popup::init(300.f, 255.f)) return false;
-    m_levelID = levelID;
+    m_levelID = std::move(levelID);
     m_settings = std::move(settings);
 
     m_enabled = m_settings->enabled;

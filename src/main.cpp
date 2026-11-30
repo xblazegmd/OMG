@@ -1,4 +1,5 @@
 #include <Geode/Geode.hpp>
+#include <Geode/Enums.hpp>
 #include <Geode/ui/Button.hpp>
 #include <Geode/ui/BasedButtonSprite.hpp>
 
@@ -19,6 +20,12 @@
 
 using namespace geode::prelude;
 
+// GD editor levels have an "Auto Backup ID" the game uses for autosaves
+// We can use that ID to differenciate between editor levels
+inline std::string editorID(const std::string& autosaveID) {
+    return fmt::format("editor-{}", autosaveID);
+}
+
 class $modify(PLHook, PlayLayer) {
     struct Fields {
         std::shared_ptr<LevelSettings> m_settings;
@@ -29,7 +36,11 @@ class $modify(PLHook, PlayLayer) {
     bool init (GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
         m_fields->m_settings = std::make_shared<LevelSettings>(
-            LevelSettings::loadFromID(m_level->m_levelID)
+            LevelSettings::loadFromID(
+                m_level->m_levelType == GJLevelType::Editor ?
+                    editorID(m_level->m_autoBackupID) :
+                    utils::numToString<int>(m_level->m_levelID)
+            )
         );
 
         m_fields->m_files = {
@@ -93,6 +104,7 @@ class $modify(PLHook, PlayLayer) {
 		auto mod = Mod::get();
 		if (!mod->getSettingValue<bool>("quick-enable")) return;
         if (!m_fields->m_settings->enabled) return;
+
 		if (mod->getSettingValue<bool>("no-practice") && m_isPracticeMode) return;
 		if (mod->getSettingValue<bool>("no-startpos") && m_isTestMode) return;
 		if (mod->getSettingValue<bool>("no-normal") && !m_isPracticeMode && !m_isTestMode) return;
@@ -191,8 +203,11 @@ class $modify(PSLHook, PauseLayer) {
                 return;
             }
 
+            auto lvl = pl->m_level;
             LevelSettingsPopup::create(
-                pl->m_level->m_levelID,
+                lvl->m_levelType == GJLevelType::Editor ?
+                    editorID(lvl->m_autoBackupID) :
+                    utils::numToString<int>(lvl->m_levelID),
                 static_cast<PLHook*>(pl)->m_fields->m_settings
             )->show();
         });

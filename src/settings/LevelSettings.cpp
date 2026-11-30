@@ -5,16 +5,16 @@
 
 using namespace geode::prelude;
 
-LevelSettings LevelSettings::loadFromID(int levelID) {
+LevelSettings LevelSettings::loadFromID(const std::string& levelID) {
     auto settings = getLevelSettings();
-    if (auto it = settings.find(utils::numToString(levelID)); it != settings.end()) {
+    if (auto it = settings.find(levelID); it != settings.end()) {
         return it->second;
     }
     return defaultSettings();
 }
 
-void saveLevelSettings(int levelID, const LevelSettings& newSettings) {
+void saveLevelSettings(const std::string& levelID, const LevelSettings& newSettings) {
     auto settings = getLevelSettings();
-    settings[utils::numToString(levelID)] = newSettings;
+    settings[levelID] = newSettings;
     Mod::get()->setSavedValue("settings", settings);
 }

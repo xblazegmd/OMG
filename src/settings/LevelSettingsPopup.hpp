@@ -11,9 +11,9 @@
 
 class LevelSettingsPopup : public geode::Popup {
 public:
-    static LevelSettingsPopup* create(int levelID, std::shared_ptr<LevelSettings> settings);
+    static LevelSettingsPopup* create(std::string levelID, std::shared_ptr<LevelSettings> settings);
 protected:
-    int m_levelID;
+    std::string m_levelID;
     std::shared_ptr<LevelSettings> m_settings;
 
     bool m_enabled;
@@ -69,7 +69,7 @@ protected:
         "Custom"
     };
 
-    bool init(int levelID, std::shared_ptr<LevelSettings> settings);
+    bool init(std::string levelID, std::shared_ptr<LevelSettings> settings);
     void onClose(CCObject* sender) override;
 
     void onArrow(int by);
