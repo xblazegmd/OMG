@@ -231,7 +231,7 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     });
     startSlider->setMin(50.f);
     startSlider->setContentWidth(160.f);
-    startSlider->setSnapStep(.05);
+    startSlider->setSnapStep(.25);
     startSlider->setValue(m_startPercent);
     startContainer->addChild(startSlider);
 
