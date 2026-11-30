@@ -31,6 +31,7 @@ class $modify(PLHook, PlayLayer) {
         std::shared_ptr<LevelSettings> m_settings;
         utils::StringMap<std::string> m_files;
         std::vector<const std::string*> m_filesVector; // For easier/faster lookups by index
+        bool m_playingSound = false;
     };
 
     bool init (GJGameLevel* level, bool dontCreateObjects) {
@@ -90,13 +91,23 @@ class $modify(PLHook, PlayLayer) {
         return true;
     }
 
+    void postUpdate(float dt) {
+        PlayLayer::postUpdate(dt);
+        if (m_fields->m_playingSound) return;
+        if (this->getCurrentPercent() > m_fields->m_settings->startPercent) {
+            playSound();
+        }
+    }
+
 	void playEndAnimationToPos(CCPoint position) {
 		PlayLayer::playEndAnimationToPos(position);
+        if (m_fields->m_playingSound) return;
 		playSound();
 	}
 
 	void playPlatformerEndAnimationToPos(CCPoint position, bool instant) {
 		PlayLayer::playPlatformerEndAnimationToPos(position, instant);
+        if (m_fields->m_playingSound) return;
 		playSound();
 	}
 
@@ -109,6 +120,8 @@ class $modify(PLHook, PlayLayer) {
 		if (mod->getSettingValue<bool>("no-startpos") && m_isTestMode) return;
 		if (mod->getSettingValue<bool>("no-normal") && !m_isPracticeMode && !m_isTestMode) return;
 		if (mod->getSettingValue<bool>("no-platformer") && m_isPlatformer) return;
+
+        m_fields->m_playingSound = true;
 
 		auto reaction = this->getReactionPath();
 		if (reaction.isErr()) {
