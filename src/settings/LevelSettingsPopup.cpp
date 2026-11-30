@@ -10,6 +10,8 @@
 #include <Geode/ui/Layout.hpp>
 #include <Geode/ui/GeodeUI.hpp>
 
+#include <Geode/utils/ranges.hpp>
+
 using namespace geode::prelude;
 
 CCNode* createTogglerWithNode(
@@ -267,13 +269,12 @@ void LevelSettingsPopup::onClose(CCObject* sender) {
 
 void LevelSettingsPopup::onArrow(int by) {
     auto size = m_selectorOptions.size();
+    int index = ranges::indexOf(m_selectorOptions, m_reaction).value_or(0);
     if (by > 0) {
-        m_selectorCurrent = m_selectorCurrent >= size - 1 ?
-            0 : m_selectorCurrent + 1;
+        index = index < size - 1 ? index + 1 : 0;
     } else {
-        m_selectorCurrent = m_selectorCurrent <= 0 ?
-            size - 1 : m_selectorCurrent - 1;
+        index = index > 0 ? index - 1 : size - 1;
     }
-    m_reaction = m_selectorOptions.at(m_selectorCurrent);
+    m_reaction = m_selectorOptions.at(index);
     m_selectorLabel->setText(m_reaction);
 }
