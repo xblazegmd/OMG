@@ -111,6 +111,11 @@ class $modify(PLHook, PlayLayer) {
 		playSound();
 	}
 
+    void resetLevel() {
+        PlayLayer::resetLevel();
+        m_fields->m_playingSound = false;
+    }
+
 	void playSound() {
 		auto mod = Mod::get();
 		if (!mod->getSettingValue<bool>("quick-enable")) return;
