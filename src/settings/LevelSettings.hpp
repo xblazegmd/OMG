@@ -10,14 +10,14 @@ struct LevelSettings {
     bool enabled;
     bool useLevelReactions;
     float startPercent;
-    int reaction;
+    std::string reaction;
 
     static inline LevelSettings defaultSettings() {
         return LevelSettings {
             .enabled = true,
             .useLevelReactions = false,
             .startPercent = 100.f,
-            .reaction = 0,
+            .reaction = "Default",
         };
     }
 
@@ -35,7 +35,7 @@ struct matjson::Serialize<LevelSettings> {
         GEODE_UNWRAP_INTO(bool enabled, value["enabled"].asBool());
         GEODE_UNWRAP_INTO(bool useLevelReactions, value["useLevelReactions"].asBool());
         GEODE_UNWRAP_INTO(float startPercent, value["startPercent"].asFloat());
-        GEODE_UNWRAP_INTO(int reaction, value["reaction"].asInt());
+        GEODE_UNWRAP_INTO(std::string reaction, value["reaction"].asString());
 
         return geode::Ok(LevelSettings {
             enabled,

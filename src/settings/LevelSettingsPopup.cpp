@@ -159,10 +159,9 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     selector->addChildAtPosition(rightBtn, Anchor::Right, { -5.f, 0.f });
 
     // Selection Label
-    m_selectorLabel = Label::create("bigFont.fnt");
+    m_selectorLabel = Label::create(m_reaction, "bigFont.fnt");
     m_selectorLabel->setLimitLabelWidth(100.f, .6f);
     selector->addChildAtPosition(m_selectorLabel, Anchor::Center);
-    this->updateSelector();
 
     reactionContaner->addChild(selector);
 
@@ -269,15 +268,12 @@ void LevelSettingsPopup::onClose(CCObject* sender) {
 void LevelSettingsPopup::onArrow(int by) {
     auto size = m_selectorOptions.size();
     if (by > 0) {
-        m_reaction = m_reaction >= size - 1 ?
-            0 : m_reaction + 1;
+        m_selectorCurrent = m_selectorCurrent >= size - 1 ?
+            0 : m_selectorCurrent + 1;
     } else {
-        m_reaction = m_reaction <= 0 ?
-            size - 1 : m_reaction - 1;
+        m_selectorCurrent = m_selectorCurrent <= 0 ?
+            size - 1 : m_selectorCurrent - 1;
     }
-    this->updateSelector();
-}
-
-void LevelSettingsPopup::updateSelector() {
-    m_selectorLabel->setText(m_selectorOptions.at(m_reaction));
+    m_reaction = m_selectorOptions.at(m_selectorCurrent);
+    m_selectorLabel->setText(m_reaction);
 }

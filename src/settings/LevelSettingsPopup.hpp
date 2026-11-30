@@ -19,9 +19,10 @@ protected:
     bool m_enabled;
     bool m_useLevelReactions;
     float m_startPercent;
-    int m_reaction = 0;
+    std::string m_reaction;
 
     geode::Label* m_selectorLabel;
+    int m_selectorCurrent = 0;
 
     // Later I'll figure out a better way to store these
     std::vector<std::string> m_selectorOptions = {
@@ -72,5 +73,4 @@ protected:
     void onClose(CCObject* sender) override;
 
     void onArrow(int by);
-    void updateSelector();
 };
