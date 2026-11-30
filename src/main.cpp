@@ -132,10 +132,8 @@ class $modify(PLHook, PlayLayer) {
 	Result<asp::fs::Path> getReactionPath() {
 		auto resources = Mod::get()->getResourcesDir();
 
-		std::string reaction = m_fields->m_settings->reaction;
-        if (reaction == "Default") {
-		    reaction = Mod::get()->getSettingValue<std::string>("reaction");
-        }
+        // TODO: Implement level setting reactions
+        std::string reaction = Mod::get()->getSettingValue<std::string>("reaction");
 
 		if (reaction == "Random") {
 			// BUT IS IT POSSIBLE WITH ACCURATE HITBOXES???????
