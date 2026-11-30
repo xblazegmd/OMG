@@ -4,6 +4,7 @@
 #include <Geode/ui/Label.hpp>
 #include <Geode/ui/Button.hpp>
 #include <Geode/ui/Toggler.hpp>
+#include <Geode/ui/TextInput.hpp>
 #include <Geode/ui/SliderNode.hpp>
 #include <Geode/ui/Popup.hpp>
 
@@ -212,11 +213,12 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     // Start % slider
     auto startContainer = CCNode::create();
     startContainer->setID("start-percent-container"_spr);
-    startContainer->setContentHeight(50);
+    startContainer->setContentHeight(60);
     startContainer->setAnchorPoint({ .5f, .5f });
     startContainer->setLayout(
         ColumnLayout::create()
             ->setAxisReverse(true)
+            ->setGap(10.f)
             ->setAutoScale(false)
     );
 
@@ -235,13 +237,34 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     startSlider->setValue(m_startPercent);
     startContainer->addChild(startSlider);
 
-    // Slider Label (label with the slider %)
-    auto startSliderLabel = Label::create("bigFont.fnt");
-    startSliderLabel->setScale(.4f);
-    startSliderLabel->setOpacity(229);
+    // Slider Text Input
+    auto sliderTextInput = TextInput::create(75.f, "%");
+    sliderTextInput->setScale(.6f);
+    sliderTextInput->setCommonFilter(CommonFilter::UFloat);
+    sliderTextInput->setNumericMode(true);
 
-    startSlider->linkLabel(startSliderLabel, 2);
-    startContainer->addChild(startSliderLabel);
+    // You're welcome mobile users :)
+    #ifdef GEODE_IS_MOBILE
+    auto movePopup = [this](float by) {
+        m_mainLayer->runAction(
+            CCEaseInOut::create(
+                CCMoveBy::create(.5f, { 0, by * 135 }),
+                2.f
+            )
+        );
+    };
+
+    sliderTextInput->addFocusCallback("onFocus", [movePopup] {
+        movePopup(1);
+    });
+
+    sliderTextInput->addUnfocusCallback("onUnfocus", [movePopup] {
+        movePopup(-1);
+    });
+    #endif
+
+    startSlider->linkTextInput(sliderTextInput, 2);
+    startContainer->addChild(sliderTextInput);
 
     startContainer->updateLayout();
     container->addChild(startContainer);
