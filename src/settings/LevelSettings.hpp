@@ -8,14 +8,12 @@
 
 struct LevelSettings {
     bool enabled;
-    bool useLevelReactions;
     float startPercent;
     std::string reaction;
 
     static inline LevelSettings defaultSettings() {
         return LevelSettings {
             .enabled = true,
-            .useLevelReactions = false,
             .startPercent = 100.f,
             .reaction = "Default",
         };
@@ -39,7 +37,6 @@ struct matjson::Serialize<LevelSettings> {
 
         return geode::Ok(LevelSettings {
             enabled,
-            useLevelReactions,
             startPercent,
             reaction
         });
@@ -48,7 +45,6 @@ struct matjson::Serialize<LevelSettings> {
     static matjson::Value toJson(const LevelSettings& value) {
         return matjson::makeObject({
             { "enabled", value.enabled },
-            { "useLevelReactions", value.useLevelReactions },
             { "startPercent", value.startPercent },
             { "reaction", value.reaction }
         });

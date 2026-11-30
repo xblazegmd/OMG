@@ -15,31 +15,6 @@
 
 using namespace geode::prelude;
 
-CCNode* createTogglerWithNode(
-    CCNode* node,
-    bool toggled,
-    Toggler::ToggleCallback callback
-) {
-    auto ret = CCNode::create();
-    ret->setContentWidth(300);
-    ret->setAnchorPoint({ .5f, .5f });
-    ret->setLayout(
-        RowLayout::create()
-            ->setGap(10.f)
-            ->setAutoScale(false)
-    );
-
-    auto toggler = Toggler::createWithStandardSprites(std::move(callback));
-    toggler->setToggled(toggled);
-    toggler->setScale(.7f);
-    ret->addChild(toggler);
-
-    ret->addChild(node);
-
-    ret->updateLayout();
-    return ret;
-}
-
 LevelSettingsPopup* LevelSettingsPopup::create(std::string levelID, std::shared_ptr<LevelSettings> settings) {
     auto ret = new LevelSettingsPopup();
     if (ret->init(std::move(levelID), std::move(settings))) {
@@ -56,7 +31,6 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     m_settings = std::move(settings);
 
     m_enabled = m_settings->enabled;
-    m_useLevelReactions = m_settings->useLevelReactions;
     m_startPercent = m_settings->startPercent;
     m_reaction = m_settings->reaction;
 
@@ -109,17 +83,31 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     );
 
     // Enabled toggler
-    auto enabledLabel = Label::create("Enabled", "bigFont.fnt");
-    enabledLabel->setScale(.55f);
+    auto enabledContainer = CCNode::create();
+    enabledContainer->setID("enabled-toggler"_spr);
+    enabledContainer->setContentWidth(300);
+    enabledContainer->setAnchorPoint({ .5f, .5f });
+    enabledContainer->setLayout(
+        RowLayout::create()
+            ->setGap(10.f)
+            ->setAutoScale(false)
+    );
 
-    auto enabledToggler = createTogglerWithNode(
-        enabledLabel, m_enabled,
+    auto enabledToggler = Toggler::createWithStandardSprites(
         [this](Toggler*, bool enabled) {
             m_enabled = enabled;
         }
     );
-    enabledToggler->setID("enabled-toggler"_spr);
-    container->addChild(enabledToggler);
+    enabledToggler->setScale(.7f);
+    enabledToggler->setToggled(m_enabled);
+    enabledContainer->addChild(enabledToggler);
+
+    auto enabledLabel = Label::create("Enabled", "bigFont.fnt");
+    enabledLabel->setScale(.55f);
+    enabledContainer->addChild(enabledLabel);
+
+    enabledContainer->updateLayout();
+    container->addChild(enabledContainer);
 
     // Reaction
     auto reactionContaner = CCNode::create();
@@ -170,45 +158,6 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
 
     reactionContaner->updateLayout();
     container->addChild(reactionContaner);
-
-    // Use Level Reaction Toggler
-    auto labelContainer = CCNode::create();
-    labelContainer->setContentSize({ 165.f, 20.f });
-    labelContainer->setAnchorPoint({ .5f, .5f });
-
-    auto levelReactionLabel = Label::create("Use Level Reaction", "bigFont.fnt");
-    levelReactionLabel->setScale(.5f);
-    labelContainer->addChildAtPosition(levelReactionLabel, Anchor::Center);
-
-    auto levelReactionInfoBtn = Button::createWithSpriteFrameName(
-        "GJ_infoIcon_001.png",
-        [](Button*) {
-            geode::createQuickPopup(
-                "Use Level Reaction",
-                "Use only the reactions for <co>this specific level</c> (e.g. use only the <cr>GRIEF</c> reactions when playing GRIEF).\n\n"
-                "<cb>Suggestion by hahalol2000</c>",
-                "OK"
-            );
-        }
-    );
-    levelReactionInfoBtn->setScale(.5f);
-    labelContainer->addChildAtPosition(levelReactionInfoBtn, Anchor::Right, { 9.f, 5.f });
-
-    auto levelReactionToggler = createTogglerWithNode(
-        labelContainer, m_useLevelReactions,
-        [this](Toggler*, bool enabled) {
-            m_useLevelReactions = enabled;
-            if (enabled) {
-                geode::createQuickPopup(
-                    "Not Implemented",
-                    "<cy>Use Level Reaction</c> is not yet implemented. Please be patient!",
-                    "OK"
-                );
-            }
-        }
-    );
-    levelReactionToggler->setID("level-reaction-toggler"_spr);
-    container->addChild(levelReactionToggler);
 
     // Start % slider
     auto startContainer = CCNode::create();
@@ -279,7 +228,6 @@ void LevelSettingsPopup::onClose(CCObject* sender) {
     Popup::onClose(sender);
     auto settings = LevelSettings {
         .enabled = m_enabled,
-        .useLevelReactions = m_useLevelReactions,
         .startPercent = m_startPercent,
         .reaction = m_reaction
     };

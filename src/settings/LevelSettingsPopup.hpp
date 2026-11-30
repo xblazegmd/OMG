@@ -17,7 +17,6 @@ protected:
     std::shared_ptr<LevelSettings> m_settings;
 
     bool m_enabled;
-    bool m_useLevelReactions;
     float m_startPercent;
     std::string m_reaction;
 
