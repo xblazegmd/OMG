@@ -31,7 +31,6 @@ template <>
 struct matjson::Serialize<LevelSettings> {
     static geode::Result<LevelSettings> fromJson(const matjson::Value& value) {
         GEODE_UNWRAP_INTO(bool enabled, value["enabled"].asBool());
-        GEODE_UNWRAP_INTO(bool useLevelReactions, value["useLevelReactions"].asBool());
         GEODE_UNWRAP_INTO(float startPercent, value["startPercent"].asFloat());
         GEODE_UNWRAP_INTO(std::string reaction, value["reaction"].asString());
 
