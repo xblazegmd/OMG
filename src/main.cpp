@@ -210,8 +210,7 @@ class $modify(PSLHook, PauseLayer) {
 
         auto spr = CircleButtonSprite::createWithSprite(
             "icon1.png"_spr, .9f,
-            Mod::get()->getSettingValue<bool>("quick-enable") ?
-                CircleBaseColor::Green : CircleBaseColor::Gray
+            CircleBaseColor::Green
         );
         spr->setScale(.56f);
 
