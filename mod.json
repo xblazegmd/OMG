@@ -18,10 +18,10 @@
 	},
 	"resources": {
         "sprites": [
-            "resources/icons/*.png"
+            "resources/*.png"
         ],
 		"files": [
-			"resources/*.ogg"
+			"resources/audios/*.ogg"
 		]
 	},
 	"settings": {

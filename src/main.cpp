@@ -148,7 +148,7 @@ class $modify(PLHook, PlayLayer) {
 	}
 
 	Result<asp::fs::Path> getReactionPath() {
-		auto resources = Mod::get()->getResourcesDir();
+		auto path = Mod::get()->getResourcesDir() / "audios";
 
 		std::string reaction = m_fields->m_settings->reaction;
         if (reaction == "Default") {
@@ -158,24 +158,24 @@ class $modify(PLHook, PlayLayer) {
 		if (reaction == "Random") {
 			// BUT IS IT POSSIBLE WITH ACCURATE HITBOXES???????
 			if (random::chance(0.001))
-				return Ok(resources / "accurate-hitboxes.ogg");
+				return Ok(path / "accurate-hitboxes.ogg");
 
             int idx = random::generate(0, m_fields->m_filesVector.size());
-            return Ok(resources / *m_fields->m_filesVector[idx]);
+            return Ok(path / *m_fields->m_filesVector[idx]);
 		} else if (reaction == "Random (With Custom)") {
 			if (random::chance(0.001))
-				return Ok(resources / "accurate-hitboxes.ogg");
+				return Ok(path / "accurate-hitboxes.ogg");
 
             auto idx = random::generate(0, m_fields->m_filesVector.size() + 1);
             if (idx == m_fields->m_filesVector.size()) {
                 return getCustomReaction();
             }
 
-            return Ok(resources / *m_fields->m_filesVector[idx]);
+            return Ok(path / *m_fields->m_filesVector[idx]);
 		} else if (reaction == "Custom") {
 			return getCustomReaction();
 		} else if (auto it = m_fields->m_files.find(reaction); it != m_fields->m_files.end()) {
-			return Ok(resources / it->second);
+			return Ok(path / it->second);
 		}
 
 		// This should be unreachable so if we reach this, it's definitely a bug
