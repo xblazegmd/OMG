@@ -26,7 +26,7 @@ LevelSettingsPopup* LevelSettingsPopup::create(std::string levelID, std::shared_
 }
 
 bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings> settings) {
-    if (!Popup::init(300.f, 255.f)) return false;
+    if (!Popup::init(270.f, 240.f)) return false;
     m_levelID = std::move(levelID);
     m_settings = std::move(settings);
 
@@ -51,7 +51,7 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
         }
     );
     settingsBtn->setID("settings-btn"_spr);
-    settingsBtn->setScale(.9f);
+    settingsBtn->setScale(1.1f);
 
     m_buttonMenu->addChildAtPosition(settingsBtn, Anchor::BottomRight, { -10, 10 });
 
@@ -78,7 +78,7 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     container->setLayout(
         ColumnLayout::create()
             ->setAxisReverse(true)
-            ->setGap(13.f)
+            ->setGap(15.f)
             ->setAutoScale(false)
     );
 
@@ -180,9 +180,10 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     auto startSlider = SliderNode::create([this](SliderNode*, float val) {
         m_startPercent = val;
     });
+    startSlider->getThumb()->setScale(.9f);
     startSlider->setMin(50.f);
     startSlider->setContentWidth(160.f);
-    startSlider->setSnapStep(.25);
+    startSlider->setSnapStep(.25f);
     startSlider->setValue(m_startPercent);
     startContainer->addChild(startSlider);
 
