@@ -271,7 +271,7 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
 void LevelSettingsPopup::updateState() {
     bool enabled = Mod::get()->getSettingValue<bool>("quick-enable");
 
-    m_disabledLabel->setVisible(enabled);
+    m_disabledLabel->setVisible(!enabled);
 
     m_enabledToggler->setEnabled(enabled);
     SET_COLOR_ENABLED(m_enabledToggler);
