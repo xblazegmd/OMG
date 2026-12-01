@@ -292,7 +292,7 @@ void LevelSettingsPopup::updateState() {
     m_startPercentTextInput->setEnabled(enabled);
     m_startPercentTextInput->setTextColor(enabled ? to4B(ccWHITE, 255) : to4B(ccc3(200, 200, 200), 155));
 
-    SET_COLOR_ENABLED(m_resetBtn);
+    m_resetBtn->setEnabled(enabled);
 }
 
 void LevelSettingsPopup::onClose(CCObject* sender) {
