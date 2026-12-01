@@ -208,10 +208,7 @@ class $modify(PSLHook, PauseLayer) {
         auto leftMenu = m_mainLayer->getChildByID("right-button-menu");
         if (!leftMenu) return;
 
-        auto spr = CircleButtonSprite::createWithSprite(
-            "icon1.png"_spr, .9f,
-            CircleBaseColor::Green
-        );
+        auto spr = CircleButtonSprite::createWithSprite("icon1.png"_spr, .9f);
         spr->setScale(.56f);
 
         auto btn = Button::createWithNode(spr, [](Button*) {
