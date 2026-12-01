@@ -1,5 +1,4 @@
 #include "LevelSettingsPopup.hpp"
-#include "Geode/loader/SettingV3.hpp"
 #include "LevelSettings.hpp"
 
 #include <Geode/ui/Label.hpp>
