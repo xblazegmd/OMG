@@ -1,4 +1,5 @@
 #include "LevelSettingsPopup.hpp"
+#include "Geode/loader/SettingV3.hpp"
 #include "LevelSettings.hpp"
 
 #include <Geode/ui/Label.hpp>
@@ -254,8 +255,7 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     container->updateLayout();
     m_mainLayer->addChildAtPosition(container, Anchor::Center, { 0.f, -10.f });
 
-    // If the mod is disabled, make the UI reflect that
-    this->addEventListener(SettingChangedEventV3(Mod::get(), "quick-enable"), [this](bool) {
+    this->addEventListener(SettingChangedEventV3(Mod::get(), "quick-enable"), [this](auto) {
         this->updateState();
     });
 
