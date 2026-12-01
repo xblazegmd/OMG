@@ -120,6 +120,12 @@
 			"description": "Show the uncensored version of all the reactions <c-a6a6a6>(with the exception of zoink's boobawamba completion cuz I couldn't find a way to download the uncensored version)</c>\n\n<co>(Contains profanity, may not be appropriate for all ages)</c>",
 			"default": false
 		},
+        "level-settings-button": {
+            "type": "bool",
+            "name": "Show Level Settings Button",
+            "description": "Shows a settings button in the pause menu.\n\nAll settings changed in the pause menu only apply to <cy>that specific level</c>",
+            "default": true
+        },
 		"no-blank-title": {
 			"type": "title",
 			"name": "Enable/Disable reactions"
