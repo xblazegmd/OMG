@@ -63,7 +63,6 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
                 "OMG! Settings",
                 "<cg>Enabled</c>: Enable reactions for this level\n"
                 "<cy>Reaction</c>: Select a specific reaction for this level, or the default reaction\n"
-                "<co>Use Level Reactions</c>: Uses only the reactions for this level\n"
                 "<cl>Start %</c>: Change the percentage in which the reaction starts",
                 "OK"
             );
