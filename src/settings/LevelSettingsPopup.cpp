@@ -225,10 +225,7 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     #ifdef GEODE_IS_MOBILE
     auto movePopup = [this](float by) {
         m_mainLayer->runAction(
-            CCEaseInOut::create(
-                CCMoveBy::create(.5f, { 0, by * 135 }),
-                2.f
-            )
+            CCMoveBy::create(.3f, { 0, by * 135 })
         );
     };
 
