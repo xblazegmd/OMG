@@ -56,7 +56,7 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     m_buttonMenu->addChildAtPosition(settingsBtn, Anchor::BottomRight, { -10, 10 });
 
     // Reset button
-    auto resetBtn = Button::createWithSpriteFrameName(
+    m_resetBtn = Button::createWithSpriteFrameName(
         "GJ_updateBtn_001.png",
         [this](Button*) {
             geode::createQuickPopup(
@@ -81,8 +81,8 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
             );
         }
     );
-    resetBtn->setID("reset-btn"_spr);
-    m_buttonMenu->addChildAtPosition(resetBtn, Anchor::BottomLeft, { 10, 10 });
+    m_resetBtn->setID("reset-btn"_spr);
+    m_buttonMenu->addChildAtPosition(m_resetBtn, Anchor::BottomLeft, { 10, 10 });
 
     // Info button
     auto infoBtn = Button::createWithSpriteFrameName(
@@ -99,6 +99,12 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     );
     infoBtn->setScale(.8f);
     m_buttonMenu->addChildAtPosition(infoBtn, Anchor::TopRight, { -16, -16 });
+
+    // "Mod is disabled!" label
+    m_disabledLabel = Label::create("Mod is disabled!", "bigFont.fnt");
+    m_disabledLabel->setScale(.4f);
+    m_disabledLabel->setColor({ 235, 35, 112 });
+    m_mainLayer->addChildAtPosition(m_disabledLabel, Anchor::Bottom, { 0, 15 });
 
     // Container
     auto container = CCLayer::create();
@@ -130,9 +136,9 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     m_enabledToggler->setToggled(m_enabled);
     enabledContainer->addChild(m_enabledToggler);
 
-    auto enabledLabel = Label::create("Enabled", "bigFont.fnt");
-    enabledLabel->setScale(.55f);
-    enabledContainer->addChild(enabledLabel);
+    m_enabledLabel = Label::create("Enabled", "bigFont.fnt");
+    m_enabledLabel->setScale(.55f);
+    enabledContainer->addChild(m_enabledLabel);
 
     enabledContainer->updateLayout();
     container->addChild(enabledContainer);
@@ -148,9 +154,9 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
             ->setAutoScale(false)
     );
 
-    auto reactionLabel = Label::create("Reaction:", "bigFont.fnt");
-    reactionLabel->setScale(.55f);
-    reactionContaner->addChild(reactionLabel);
+    m_selectorTitle = Label::create("Reaction:", "bigFont.fnt");
+    m_selectorTitle->setScale(.55f);
+    reactionContaner->addChild(m_selectorTitle);
 
     // Selector
     auto selector = CCLayer::create();
@@ -166,6 +172,7 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
             }
         );
         btn->setScale(.5f);
+        m_selectorButtons.push_back(btn);
         return btn;
     };
 
@@ -200,9 +207,9 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     );
 
     // Label
-    auto startLabel = Label::create("Start %", "bigFont.fnt");
-    startLabel->setScale(.6f);
-    startContainer->addChild(startLabel);
+    m_startPercentLabel = Label::create("Start %", "bigFont.fnt");
+    m_startPercentLabel->setScale(.6f);
+    startContainer->addChild(m_startPercentLabel);
 
     // Slider
     m_startPercentSlider = SliderNode::create([this](SliderNode*, float val) {
@@ -216,10 +223,10 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     startContainer->addChild(m_startPercentSlider);
 
     // Slider Text Input
-    auto sliderTextInput = TextInput::create(75.f, "%");
-    sliderTextInput->setScale(.6f);
-    sliderTextInput->setCommonFilter(CommonFilter::UFloat);
-    sliderTextInput->setNumericMode(true);
+    m_startPercentTextInput = TextInput::create(75.f, "%");
+    m_startPercentTextInput->setScale(.6f);
+    m_startPercentTextInput->setCommonFilter(CommonFilter::UFloat);
+    m_startPercentTextInput->setNumericMode(true);
 
     // You're welcome mobile users :)
     #ifdef GEODE_IS_MOBILE
@@ -229,17 +236,17 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
         );
     };
 
-    sliderTextInput->addFocusCallback("onFocus", [movePopup] {
+    m_startPercentTextInput-->addFocusCallback("onFocus", [movePopup] {
         movePopup(1);
     });
 
-    sliderTextInput->addUnfocusCallback("onUnfocus", [movePopup] {
+    m_startPercentTextInput-->addUnfocusCallback("onUnfocus", [movePopup] {
         movePopup(-1);
     });
     #endif
 
-    m_startPercentSlider->linkTextInput(sliderTextInput, 2);
-    startContainer->addChild(sliderTextInput);
+    m_startPercentSlider->linkTextInput(m_startPercentTextInput, 2);
+    startContainer->addChild(m_startPercentTextInput);
 
     startContainer->updateLayout();
     container->addChild(startContainer);
@@ -247,7 +254,45 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     container->updateLayout();
     m_mainLayer->addChildAtPosition(container, Anchor::Center, { 0.f, -10.f });
 
+    // If the mod is disabled, make the UI reflect that
+    this->addEventListener(SettingChangedEventV3(Mod::get(), "quick-enable"), [this](bool) {
+        this->updateState();
+    });
+
+    this->updateState();
     return true;
+}
+
+// Attempt to follow DRY
+#define SET_COLOR_ENABLED(var) \
+    var->setColor(enabled ? ccWHITE : ccc3(200, 200, 200)); \
+    var->setOpacity(enabled ? 255 : 155)
+
+void LevelSettingsPopup::updateState() {
+    bool enabled = Mod::get()->getSettingValue<bool>("quick-enable");
+
+    m_disabledLabel->setVisible(enabled);
+
+    m_enabledToggler->setEnabled(enabled);
+    SET_COLOR_ENABLED(m_enabledToggler);
+    SET_COLOR_ENABLED(m_enabledLabel);
+
+    SET_COLOR_ENABLED(m_selectorTitle);
+    for (const auto& button : m_selectorButtons) {
+        button->setEnabled(enabled);
+        SET_COLOR_ENABLED(button);
+    }
+    SET_COLOR_ENABLED(m_selectorLabel);
+
+    SET_COLOR_ENABLED(m_startPercentLabel);
+
+    m_startPercentSlider->setEnabled(enabled);
+    SET_COLOR_ENABLED(m_startPercentSlider);
+
+    m_startPercentTextInput->setEnabled(enabled);
+    m_startPercentTextInput->setTextColor(enabled ? to4B(ccWHITE, 255) : to4B(ccc3(200, 200, 200), 155));
+
+    SET_COLOR_ENABLED(m_resetBtn);
 }
 
 void LevelSettingsPopup::onClose(CCObject* sender) {
