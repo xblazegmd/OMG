@@ -1,23 +1,48 @@
 #include <Geode/Geode.hpp>
+#include <Geode/Enums.hpp>
+#include <Geode/ui/Button.hpp>
+#include <Geode/ui/BasedButtonSprite.hpp>
+
 #include <Geode/utils/file.hpp>
 #include <Geode/utils/random.hpp>
 #include <Geode/utils/string.hpp>
 #include <Geode/utils/StringMap.hpp>
+
+#include <settings/LevelSettings.hpp>
+#include <settings/LevelSettingsPopup.hpp>
+
 #include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
 
 #include <asp/fs.hpp>
+#include <memory>
 #include <string>
 
 using namespace geode::prelude;
 
+// GD editor levels have an "Auto Backup ID" the game uses for autosaves
+// We can use that ID to differenciate between editor levels
+inline std::string editorID(const std::string& autosaveID) {
+    return fmt::format("editor-{}", autosaveID);
+}
+
 class $modify(PLHook, PlayLayer) {
     struct Fields {
+        std::shared_ptr<LevelSettings> m_settings;
         utils::StringMap<std::string> m_files;
         std::vector<const std::string*> m_filesVector; // For easier/faster lookups by index
+        bool m_playingSound = false;
     };
 
     bool init (GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
+        m_fields->m_settings = std::make_shared<LevelSettings>(
+            LevelSettings::loadFromID(
+                m_level->m_levelType == GJLevelType::Editor ?
+                    editorID(m_level->m_autoBackupID) :
+                    utils::numToString<int>(m_level->m_levelID)
+            )
+        );
 
         m_fields->m_files = {
 			{"Kenos (Npesta)", 								"npesta-kenos.ogg"},
@@ -66,23 +91,42 @@ class $modify(PLHook, PlayLayer) {
         return true;
     }
 
+    void postUpdate(float dt) {
+        PlayLayer::postUpdate(dt);
+        if (m_fields->m_playingSound) return;
+        if (this->getCurrentPercent() > m_fields->m_settings->startPercent) {
+            playSound();
+        }
+    }
+
 	void playEndAnimationToPos(CCPoint position) {
 		PlayLayer::playEndAnimationToPos(position);
+        if (m_fields->m_playingSound) return;
 		playSound();
 	}
 
 	void playPlatformerEndAnimationToPos(CCPoint position, bool instant) {
 		PlayLayer::playPlatformerEndAnimationToPos(position, instant);
+        if (m_fields->m_playingSound) return;
 		playSound();
 	}
+
+    void resetLevel() {
+        PlayLayer::resetLevel();
+        m_fields->m_playingSound = false;
+    }
 
 	void playSound() {
 		auto mod = Mod::get();
 		if (!mod->getSettingValue<bool>("quick-enable")) return;
+        if (!m_fields->m_settings->enabled) return;
+
 		if (mod->getSettingValue<bool>("no-practice") && m_isPracticeMode) return;
 		if (mod->getSettingValue<bool>("no-startpos") && m_isTestMode) return;
 		if (mod->getSettingValue<bool>("no-normal") && !m_isPracticeMode && !m_isTestMode) return;
 		if (mod->getSettingValue<bool>("no-platformer") && m_isPlatformer) return;
+
+        m_fields->m_playingSound = true;
 
 		auto reaction = this->getReactionPath();
 		if (reaction.isErr()) {
@@ -104,30 +148,34 @@ class $modify(PLHook, PlayLayer) {
 	}
 
 	Result<asp::fs::Path> getReactionPath() {
-		auto resources = Mod::get()->getResourcesDir();
+		auto path = Mod::get()->getResourcesDir() / "audios";
 
-		std::string reaction = Mod::get()->getSettingValue<std::string>("reaction");
+		std::string reaction = m_fields->m_settings->reaction;
+        if (reaction == "Default") {
+		    reaction = Mod::get()->getSettingValue<std::string>("reaction");
+        }
+
 		if (reaction == "Random") {
 			// BUT IS IT POSSIBLE WITH ACCURATE HITBOXES???????
 			if (random::chance(0.001))
-				return Ok(resources / "accurate-hitboxes.ogg");
+				return Ok(path / "accurate-hitboxes.ogg");
 
             int idx = random::generate(0, m_fields->m_filesVector.size());
-            return Ok(resources / *m_fields->m_filesVector[idx]);
+            return Ok(path / *m_fields->m_filesVector[idx]);
 		} else if (reaction == "Random (With Custom)") {
 			if (random::chance(0.001))
-				return Ok(resources / "accurate-hitboxes.ogg");
+				return Ok(path / "accurate-hitboxes.ogg");
 
             auto idx = random::generate(0, m_fields->m_filesVector.size() + 1);
             if (idx == m_fields->m_filesVector.size()) {
                 return getCustomReaction();
             }
 
-            return Ok(resources / *m_fields->m_filesVector[idx]);
+            return Ok(path / *m_fields->m_filesVector[idx]);
 		} else if (reaction == "Custom") {
 			return getCustomReaction();
 		} else if (auto it = m_fields->m_files.find(reaction); it != m_fields->m_files.end()) {
-			return Ok(resources / it->second);
+			return Ok(path / it->second);
 		}
 
 		// This should be unreachable so if we reach this, it's definitely a bug
@@ -150,4 +198,39 @@ class $modify(PLHook, PlayLayer) {
         }
 		return Ok(reaction);
 	}
+};
+
+class $modify(PSLHook, PauseLayer) {
+    void customSetup() {
+        PauseLayer::customSetup();
+        if (!Mod::get()->getSettingValue<bool>("level-settings-button")) return;
+
+        auto leftMenu = m_mainLayer->getChildByID("right-button-menu");
+        if (!leftMenu) return;
+
+        auto spr = CircleButtonSprite::createWithSprite("icon.png"_spr, .9f);
+        spr->setScale(.56f);
+
+        auto btn = Button::createWithNode(spr, [](Button*) {
+            auto pl = PlayLayer::get();
+            if (!pl) {
+                Notification::create(
+                    "Failed to open settings (could not access PlayLayer)\n"
+                    "Report this bug to the OMG! developer",
+                    NotificationIcon::Error
+                )->show();
+                return;
+            }
+
+            auto lvl = pl->m_level;
+            LevelSettingsPopup::create(
+                lvl->m_levelType == GJLevelType::Editor ?
+                    editorID(lvl->m_autoBackupID) :
+                    utils::numToString<int>(lvl->m_levelID),
+                static_cast<PLHook*>(pl)->m_fields->m_settings
+            )->show();
+        });
+        leftMenu->addChild(btn);
+        leftMenu->updateLayout();
+    }
 };

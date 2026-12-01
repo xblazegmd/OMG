@@ -1,0 +1,60 @@
+#pragma once
+
+#include <Geode/Result.hpp>
+#include <matjson.hpp>
+
+#include <string>
+#include <unordered_map>
+
+struct LevelSettings {
+    bool enabled;
+    float startPercent;
+    std::string reaction;
+
+    static inline LevelSettings defaultSettings() {
+        return LevelSettings {
+            .enabled = true,
+            .startPercent = 100.f,
+            .reaction = "Default",
+        };
+    }
+
+    static LevelSettings loadFromID(const std::string& levelID);
+
+    bool operator==(const LevelSettings& other) const = default;
+    bool operator!=(const LevelSettings& other) const {
+        return !(*this == other);
+    }
+};
+
+template <>
+struct matjson::Serialize<LevelSettings> {
+    static geode::Result<LevelSettings> fromJson(const matjson::Value& value) {
+        GEODE_UNWRAP_INTO(bool enabled, value["enabled"].asBool());
+        GEODE_UNWRAP_INTO(float startPercent, value["startPercent"].asFloat());
+        GEODE_UNWRAP_INTO(std::string reaction, value["reaction"].asString());
+
+        return geode::Ok(LevelSettings {
+            enabled,
+            startPercent,
+            reaction
+        });
+    }
+
+    static matjson::Value toJson(const LevelSettings& value) {
+        return matjson::makeObject({
+            { "enabled", value.enabled },
+            { "startPercent", value.startPercent },
+            { "reaction", value.reaction }
+        });
+    }
+};
+
+using LevelSettingsMap = std::unordered_map<std::string, LevelSettings>;
+
+inline LevelSettingsMap getLevelSettings() {
+    return geode::Mod::get()->getSavedValue<LevelSettingsMap>("settings");
+}
+
+void saveLevelSettings(const std::string& levelID, const LevelSettings& newSettings);
+void resetLevelSettings(const std::string& levelID);
