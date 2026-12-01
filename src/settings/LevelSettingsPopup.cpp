@@ -237,11 +237,11 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
         );
     };
 
-    m_startPercentTextInput-->addFocusCallback("onFocus", [movePopup] {
+    m_startPercentTextInput->addFocusCallback("onFocus", [movePopup] {
         movePopup(1);
     });
 
-    m_startPercentTextInput-->addUnfocusCallback("onUnfocus", [movePopup] {
+    m_startPercentTextInput->addUnfocusCallback("onUnfocus", [movePopup] {
         movePopup(-1);
     });
     #endif
