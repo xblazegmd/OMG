@@ -52,7 +52,6 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     );
     settingsBtn->setID("settings-btn"_spr);
     settingsBtn->setScale(1.1f);
-
     m_buttonMenu->addChildAtPosition(settingsBtn, Anchor::BottomRight, { -10, 10 });
 
     // Reset button
