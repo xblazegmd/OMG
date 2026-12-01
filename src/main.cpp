@@ -203,6 +203,7 @@ class $modify(PLHook, PlayLayer) {
 class $modify(PSLHook, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
+        if (!Mod::get()->getSettingValue<bool>("quick-enable")) return;
 
         auto leftMenu = m_mainLayer->getChildByID("right-button-menu");
         if (!leftMenu) return;
