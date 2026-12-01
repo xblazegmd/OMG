@@ -263,7 +263,12 @@ void LevelSettingsPopup::onClose(CCObject* sender) {
 
     if (settings != *m_settings) {
         *m_settings = std::move(settings);
-        saveLevelSettings(m_levelID, *m_settings);
+
+        if (*m_settings == LevelSettings::defaultSettings()) {
+            resetLevelSettings(m_levelID);
+        } else {
+            saveLevelSettings(m_levelID, *m_settings);
+        }
     }
 }
 
