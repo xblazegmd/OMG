@@ -55,6 +55,35 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
 
     m_buttonMenu->addChildAtPosition(settingsBtn, Anchor::BottomRight, { -10, 10 });
 
+    // Reset button
+    auto resetBtn = Button::createWithSpriteFrameName(
+        "GJ_updateBtn_001.png",
+        [this](Button*) {
+            geode::createQuickPopup(
+                "Reset Settings",
+                "Are you sure you want to <cr>reset</c> ALL settings for this level?",
+                "No", "Yes",
+                [this](FLAlertLayer*, bool btn2) {
+                    if (btn2) {
+                        *m_settings = LevelSettings::defaultSettings();
+
+                        m_enabled = m_settings->enabled;
+                        m_startPercent = m_settings->startPercent;
+                        m_reaction = m_settings->reaction;
+
+                        m_enabledToggler->setToggled(m_enabled);
+                        m_selectorLabel->setText(m_reaction);
+                        m_startPercentSlider->setValue(m_startPercent);
+
+                        resetLevelSettings(m_levelID);
+                    }
+                }
+            );
+        }
+    );
+    resetBtn->setID("reset-btn"_spr);
+    m_buttonMenu->addChildAtPosition(resetBtn, Anchor::BottomLeft, { 10, 10 });
+
     // Info button
     auto infoBtn = Button::createWithSpriteFrameName(
         "GJ_infoIcon_001.png",
@@ -92,14 +121,14 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
             ->setAutoScale(false)
     );
 
-    auto enabledToggler = Toggler::createWithStandardSprites(
+    m_enabledToggler = Toggler::createWithStandardSprites(
         [this](Toggler*, bool enabled) {
             m_enabled = enabled;
         }
     );
-    enabledToggler->setScale(.7f);
-    enabledToggler->setToggled(m_enabled);
-    enabledContainer->addChild(enabledToggler);
+    m_enabledToggler->setScale(.7f);
+    m_enabledToggler->setToggled(m_enabled);
+    enabledContainer->addChild(m_enabledToggler);
 
     auto enabledLabel = Label::create("Enabled", "bigFont.fnt");
     enabledLabel->setScale(.55f);
@@ -176,15 +205,15 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     startContainer->addChild(startLabel);
 
     // Slider
-    auto startSlider = SliderNode::create([this](SliderNode*, float val) {
+    m_startPercentSlider = SliderNode::create([this](SliderNode*, float val) {
         m_startPercent = val;
     });
-    startSlider->getThumb()->setScale(.9f);
-    startSlider->setMin(50.f);
-    startSlider->setContentWidth(160.f);
-    startSlider->setSnapStep(.25f);
-    startSlider->setValue(m_startPercent);
-    startContainer->addChild(startSlider);
+    m_startPercentSlider->getThumb()->setScale(.9f);
+    m_startPercentSlider->setMin(50.f);
+    m_startPercentSlider->setContentWidth(160.f);
+    m_startPercentSlider->setSnapStep(.25f);
+    m_startPercentSlider->setValue(m_startPercent);
+    startContainer->addChild(m_startPercentSlider);
 
     // Slider Text Input
     auto sliderTextInput = TextInput::create(75.f, "%");
@@ -212,7 +241,7 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
     });
     #endif
 
-    startSlider->linkTextInput(sliderTextInput, 2);
+    m_startPercentSlider->linkTextInput(sliderTextInput, 2);
     startContainer->addChild(sliderTextInput);
 
     startContainer->updateLayout();

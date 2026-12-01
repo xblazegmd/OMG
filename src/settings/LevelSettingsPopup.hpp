@@ -4,6 +4,8 @@
 
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/Label.hpp>
+#include <Geode/ui/Toggler.hpp>
+#include <Geode/ui/SliderNode.hpp>
 
 #include <memory>
 #include <string>
@@ -19,6 +21,9 @@ protected:
     bool m_enabled;
     float m_startPercent;
     std::string m_reaction;
+
+    geode::Toggler* m_enabledToggler;
+    geode::SliderNode* m_startPercentSlider;
 
     geode::Label* m_selectorLabel;
     std::vector<std::string> m_selectorOptions = {

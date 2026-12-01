@@ -57,3 +57,4 @@ inline LevelSettingsMap getLevelSettings() {
 }
 
 void saveLevelSettings(const std::string& levelID, const LevelSettings& newSettings);
+void resetLevelSettings(const std::string& levelID);

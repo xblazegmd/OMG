@@ -18,3 +18,11 @@ void saveLevelSettings(const std::string& levelID, const LevelSettings& newSetti
     settings[levelID] = newSettings;
     Mod::get()->setSavedValue("settings", settings);
 }
+
+void resetLevelSettings(const std::string& levelID) {
+    auto settings = getLevelSettings();
+    if (auto it = settings.find(levelID); it != settings.end()) {
+        settings.erase(it);
+        Mod::get()->setSavedValue("settings", settings);
+    }
+}
