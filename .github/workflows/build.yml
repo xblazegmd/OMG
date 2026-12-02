@@ -58,6 +58,12 @@ jobs:
           VERSION=$(echo "$COMMIT_NAME" | sed "s/\[release\]//g" | xargs")
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
+      - name: Download Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: xblazegmd.omg.geode
+          path: build/
+
       - name: Release
         uses: softprops/action-gh-release@v3
         env:
