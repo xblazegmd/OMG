@@ -3,6 +3,7 @@
 #include <Geode/Result.hpp>
 #include <matjson.hpp>
 
+#include <memory>
 #include <string>
 #include <unordered_map>
 
@@ -19,7 +20,7 @@ struct LevelSettings {
         };
     }
 
-    static LevelSettings loadFromID(const std::string& levelID);
+    static std::shared_ptr<LevelSettings> loadFromID(const std::string& levelID);
 
     bool operator==(const LevelSettings& other) const = default;
     bool operator!=(const LevelSettings& other) const {

@@ -36,12 +36,10 @@ class $modify(PLHook, PlayLayer) {
 
     bool init (GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
-        m_fields->m_settings = std::make_shared<LevelSettings>(
-            LevelSettings::loadFromID(
-                m_level->m_levelType == GJLevelType::Editor ?
-                    editorID(m_level->m_autoBackupID) :
-                    utils::numToString<int>(m_level->m_levelID)
-            )
+        m_fields->m_settings = LevelSettings::loadFromID(
+            m_level->m_levelType == GJLevelType::Editor ?
+                editorID(m_level->m_autoBackupID) :
+                utils::numToString<int>(m_level->m_levelID)
         );
 
         m_fields->m_files = {
