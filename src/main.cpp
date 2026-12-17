@@ -94,6 +94,7 @@ class $modify(PLHook, PlayLayer) {
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (m_fields->m_playingSound) return;
+        if (m_isPlatformer) return;
         if (this->getCurrentPercent() > m_fields->m_settings->startPercent) {
             playSound();
         }

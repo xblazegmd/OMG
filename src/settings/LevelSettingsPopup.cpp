@@ -262,9 +262,9 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
 }
 
 // Attempt to follow DRY
-#define SET_COLOR_ENABLED(var) \
-    var->setColor(enabled ? ccWHITE : ccc3(200, 200, 200)); \
-    var->setOpacity(enabled ? 255 : 155)
+#define SET_COLOR_ENABLED(var, cond) \
+    var->setColor(cond ? ccWHITE : ccc3(200, 200, 200)); \
+    var->setOpacity(cond ? 255 : 155)
 
 void LevelSettingsPopup::updateState() {
     bool enabled = Mod::get()->getSettingValue<bool>("quick-enable");
@@ -272,23 +272,28 @@ void LevelSettingsPopup::updateState() {
     m_disabledLabel->setVisible(!enabled);
 
     m_enabledToggler->setEnabled(enabled);
-    SET_COLOR_ENABLED(m_enabledToggler);
-    SET_COLOR_ENABLED(m_enabledLabel);
+    SET_COLOR_ENABLED(m_enabledToggler, enabled);
+    SET_COLOR_ENABLED(m_enabledLabel, enabled);
 
-    SET_COLOR_ENABLED(m_selectorTitle);
+    SET_COLOR_ENABLED(m_selectorTitle, enabled);
     for (const auto& button : m_selectorButtons) {
         button->setEnabled(enabled);
-        SET_COLOR_ENABLED(button);
+        SET_COLOR_ENABLED(button, enabled);
     }
-    SET_COLOR_ENABLED(m_selectorLabel);
+    SET_COLOR_ENABLED(m_selectorLabel, enabled);
 
-    SET_COLOR_ENABLED(m_startPercentLabel);
+    // Disable "Start %" slider on platformer mode
+    bool startPercentEnabled = enabled;
+    auto pl = PlayLayer::get();
+    if (pl) startPercentEnabled = enabled && !pl->m_isPlatformer;
 
-    m_startPercentSlider->setEnabled(enabled);
-    SET_COLOR_ENABLED(m_startPercentSlider);
+    SET_COLOR_ENABLED(m_startPercentLabel, startPercentEnabled);
 
-    m_startPercentTextInput->setEnabled(enabled);
-    m_startPercentTextInput->setTextColor(enabled ? to4B(ccWHITE, 255) : to4B(ccc3(200, 200, 200), 155));
+    m_startPercentSlider->setEnabled(startPercentEnabled);
+    SET_COLOR_ENABLED(m_startPercentSlider, startPercentEnabled);
+
+    m_startPercentTextInput->setEnabled(startPercentEnabled);
+    m_startPercentTextInput->setTextColor(startPercentEnabled ? to4B(ccWHITE, 255) : to4B(ccc3(200, 200, 200), 155));
 
     m_resetBtn->setEnabled(enabled);
 }
