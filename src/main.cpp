@@ -160,9 +160,9 @@ class $modify(PLHook, PlayLayer) {
 			// BUT IS IT POSSIBLE WITH ACCURATE HITBOXES???????
 			if (random::chance(0.001))
 				return Ok(path / "accurate-hitboxes.ogg");
-
-            int idx = random::generate(0, m_fields->m_filesVector.size());
-            return Ok(path / *m_fields->m_filesVector[idx]);
+            return Ok(path / *m_fields->m_filesVector[
+                random::generate(0, m_fields->m_filesVector.size())
+            ]);
 		} else if (reaction == "Random (With Custom)") {
 			if (random::chance(0.001))
 				return Ok(path / "accurate-hitboxes.ogg");
@@ -171,7 +171,6 @@ class $modify(PLHook, PlayLayer) {
             if (idx == m_fields->m_filesVector.size()) {
                 return getCustomReaction();
             }
-
             return Ok(path / *m_fields->m_filesVector[idx]);
 		} else if (reaction == "Custom") {
 			return getCustomReaction();
