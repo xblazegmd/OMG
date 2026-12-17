@@ -100,6 +100,8 @@
 		},
 		"custom-reaction": {
 			"type": "file",
+			"enable-if": "quick-enable",
+			"enable-if-description": "Please enable the mod :)",
 			"name": "Custom Reaction",
 			"description": "A path to an <cc>audio file</c> that will be treated as a <co>custom reaction</c>",
 			"default": "{mod_resources_dir}/custom-reaction.ogg",
@@ -117,11 +119,13 @@
 			"name": "SwearUK",
 			"enable-if": "quick-enable",
 			"enable-if-description": "Please enable the mod :)",
-			"description": "Show the uncensored version of all the reactions <c-a6a6a6>(with the exception of zoink's boobawamba completion cuz I couldn't find a way to download the uncensored version)</c>\n\n<co>(Contains profanity, may not be appropriate for all ages)</c>",
+			"description": "Show the uncensored version of all the reactions\n\n<co>(Contains profanity, may not be appropriate for all ages)</c>",
 			"default": false
 		},
         "level-settings-button": {
             "type": "bool",
+			"enable-if": "quick-enable",
+			"enable-if-description": "Please enable the mod :)",
             "name": "Show Level Settings Button",
             "description": "Shows a settings button in the pause menu.\n\nAll settings changed in the pause menu only apply to <cy>that specific level</c>",
             "default": true
