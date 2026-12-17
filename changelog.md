@@ -1,4 +1,8 @@
 # OMG!
+## v1.6.0
+- Add individual level settings
+- Add "Start %" setting, allowing you to change the percentage in which the reaction plays
+
 ## v1.5.0
 - Update to Geode v6
 - Add __Wpopoff's__ completion of [Grief](https://www.youtube.com/watch?v=5SV7VnDdUTk)
