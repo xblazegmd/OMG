@@ -262,9 +262,7 @@ bool LevelSettingsPopup::init(std::string levelID, std::shared_ptr<LevelSettings
 }
 
 // Attempt to follow DRY
-#define SET_COLOR_ENABLED(var, cond) \
-    var->setColor(cond ? ccWHITE : ccc3(200, 200, 200)); \
-    var->setOpacity(cond ? 255 : 155)
+#define SET_OPACITY_ENABLED(var, cond) var->setOpacity(cond ? 255 : 155)
 
 void LevelSettingsPopup::updateState() {
     bool enabled = Mod::get()->getSettingValue<bool>("quick-enable");
@@ -272,28 +270,28 @@ void LevelSettingsPopup::updateState() {
     m_disabledLabel->setVisible(!enabled);
 
     m_enabledToggler->setEnabled(enabled);
-    SET_COLOR_ENABLED(m_enabledToggler, enabled);
-    SET_COLOR_ENABLED(m_enabledLabel, enabled);
+    SET_OPACITY_ENABLED(m_enabledToggler, enabled);
+    SET_OPACITY_ENABLED(m_enabledLabel, enabled);
 
-    SET_COLOR_ENABLED(m_selectorTitle, enabled);
+    SET_OPACITY_ENABLED(m_selectorTitle, enabled);
     for (const auto& button : m_selectorButtons) {
         button->setEnabled(enabled);
-        SET_COLOR_ENABLED(button, enabled);
+        SET_OPACITY_ENABLED(button, enabled);
     }
-    SET_COLOR_ENABLED(m_selectorLabel, enabled);
+    SET_OPACITY_ENABLED(m_selectorLabel, enabled);
 
     // Disable "Start %" slider on platformer mode
     bool startPercentEnabled = enabled;
     auto pl = PlayLayer::get();
     if (pl) startPercentEnabled = enabled && !pl->m_isPlatformer;
 
-    SET_COLOR_ENABLED(m_startPercentLabel, startPercentEnabled);
+    SET_OPACITY_ENABLED(m_startPercentLabel, startPercentEnabled);
 
     m_startPercentSlider->setEnabled(startPercentEnabled);
-    SET_COLOR_ENABLED(m_startPercentSlider, startPercentEnabled);
+    SET_OPACITY_ENABLED(m_startPercentSlider, startPercentEnabled);
 
     m_startPercentTextInput->setEnabled(startPercentEnabled);
-    m_startPercentTextInput->setTextColor(startPercentEnabled ? to4B(ccWHITE, 255) : to4B(ccc3(200, 200, 200), 155));
+    m_startPercentTextInput->setTextColor(to4B(ccWHITE, startPercentEnabled ? 255 : 155));
 
     m_resetBtn->setEnabled(enabled);
 }
